@@ -1,0 +1,20 @@
+# Rebuilt inside the image
+node_modules
+build
+*.tsbuildinfo
+
+# Never bake secrets or local state into the image
+.env
+.env.local
+
+# Not needed at build/runtime
+.git
+.gitignore
+.claude
+coverage
+.nyc_output
+*.log
+README.md
+docker-compose.yml
+.dockerignore
+Dockerfile

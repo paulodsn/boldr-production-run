@@ -1,0 +1,33 @@
+# Production-run sanity dashboard.
+#
+# Reads configuration from a sibling `.env` file (auto-loaded by Docker
+# Compose). Required: DATABASE_URL, BASIC_AUTH_USER, BASIC_AUTH_PASSWORD.
+# Start with:  docker compose up -d --build
+services:
+  dashboard:
+    build: .
+    image: boldr-production-run-dashboard
+    restart: unless-stopped
+    ports:
+      # host:container — override the host port with PORT in .env if 4100 is taken.
+      - "${PORT:-4100}:4100"
+    environment:
+      # `:?` makes Compose refuse to start with a clear message if unset.
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:?set BASIC_AUTH_USER in .env}
+      BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD:?set BASIC_AUTH_PASSWORD in .env}
+      # Optional SSL override (default: verify against certs/rds-global-bundle.pem).
+      DATABASE_SSL: ${DATABASE_SSL:-}
+      # The app always listens on 4100 inside the container.
+      PORT: "4100"
+    healthcheck:
+      # /healthz is also behind Basic Auth, so the probe authenticates.
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS -u \"$$BASIC_AUTH_USER:$$BASIC_AUTH_PASSWORD\" http://localhost:4100/healthz || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

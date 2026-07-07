@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Production-Run Sanity Dashboard — Boldr Klima</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>Production-Run Sanity Dashboard</h1>
+        <p class="subtitle">
+          Read-only integrity checks for a Boldr Klima production run, scoped by
+          <code>provisioned_at</code>.
+        </p>
+      </div>
+
+      <form id="period-form" class="period">
+        <label>
+          From
+          <input type="date" id="from" name="from" required />
+        </label>
+        <label>
+          To
+          <input type="date" id="to" name="to" required />
+        </label>
+        <button type="submit" id="run">Run</button>
+      </form>
+    </header>
+
+    <main>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+
+      <section id="summary" class="summary" hidden>
+        <div class="tiles" id="summary-tiles"></div>
+      </section>
+
+      <section id="results" class="results" hidden>
+        <div class="results-toolbar">
+          <label>
+            Filter
+            <select id="check-filter">
+              <option value="__all__">All checks</option>
+              <option value="__failing__">Failing checks only</option>
+            </select>
+          </label>
+          <div class="legend" aria-hidden="true">
+            <span class="sev sev-high">high</span>
+            <span class="sev sev-medium">medium</span>
+            <span class="sev sev-low">low</span>
+            <span class="sev sev-pass">pass</span>
+          </div>
+        </div>
+        <div id="checks"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Read-only. Schema source:
+      <code>boldr-software/boldr-web/prisma/schema.prisma</code>. See
+      <code>README.md</code> for the meaning of each check.
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
